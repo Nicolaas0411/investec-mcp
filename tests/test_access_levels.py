@@ -10,10 +10,14 @@ from access import SCOPES, AccessLevel, access_level_from_env  # noqa: E402
 from tools import register_all_tools  # noqa: E402
 from utils import InvestecClient, get_investec_api_client  # noqa: E402
 
-MONEY_TOOLS = {
+TRANSFER_TOOLS = {"transfer_money", "transfer_multiple"}
+BENEFICIARY_TOOLS = {"get_beneficiaries", "get_beneficiary_categories", "get_profile_beneficiaries"}
+PAYMENT_TOOLS = {"pay_beneficiary", "pay_multiple"}
+
+GATED_TOOLS = {
     AccessLevel.READ: set(),
-    AccessLevel.TRANSFERS: {"transfer_money", "transfer_multiple"},
-    AccessLevel.PAYMENTS: {"transfer_money", "transfer_multiple", "pay_beneficiary", "pay_multiple"},
+    AccessLevel.TRANSFERS: TRANSFER_TOOLS,
+    AccessLevel.PAYMENTS: TRANSFER_TOOLS | BENEFICIARY_TOOLS | PAYMENT_TOOLS,
 }
 
 
@@ -75,8 +79,8 @@ def api_requests(monkeypatch):
 async def test_registered_tools_match_level(level):
     recorder = ToolRecorder()
     await register_all_tools(recorder, level)
-    assert "get_accounts" in recorder.names
-    assert recorder.names & MONEY_TOOLS[AccessLevel.PAYMENTS] == MONEY_TOOLS[level]
+    assert {"get_accounts", "get_profiles", "get_profile_accounts"} <= recorder.names
+    assert recorder.names & GATED_TOOLS[AccessLevel.PAYMENTS] == GATED_TOOLS[level]
 
 
 @pytest.mark.parametrize("level", list(AccessLevel))

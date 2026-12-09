@@ -4,11 +4,13 @@ Beneficiary management tools for the Investec MCP server.
 from mcp.server.fastmcp import Context
 import json
 
+from access import AccessLevel, tool_at
 
-async def register_beneficiary_tools(mcp):
-    """Register all beneficiary management related tools with the MCP server."""
+
+async def register_beneficiary_tools(mcp, access_level: AccessLevel = AccessLevel.PAYMENTS):
+    """Register the beneficiary tools, which need the beneficiarypayments permission."""
     
-    @mcp.tool()
+    @tool_at(mcp, access_level, AccessLevel.PAYMENTS)
     async def get_beneficiaries(ctx: Context) -> str:
         """Get all beneficiaries for the authenticated user.
 
@@ -25,7 +27,7 @@ async def register_beneficiary_tools(mcp):
         except Exception as e:
             return f"Error retrieving beneficiaries: {str(e)}"
 
-    @mcp.tool()
+    @tool_at(mcp, access_level, AccessLevel.PAYMENTS)
     async def get_beneficiary_categories(ctx: Context) -> str:
         """Get all beneficiary categories available.
 

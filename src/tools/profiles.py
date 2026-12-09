@@ -4,9 +4,11 @@ Profile management tools for the Investec MCP server.
 from mcp.server.fastmcp import Context
 import json
 
+from access import AccessLevel, tool_at
 
-async def register_profile_tools(mcp):
-    """Register all profile management related tools with the MCP server."""
+
+async def register_profile_tools(mcp, access_level: AccessLevel = AccessLevel.PAYMENTS):
+    """Register the profile tools allowed at the given access level."""
     
     @mcp.tool()
     async def get_profiles(ctx: Context) -> str:
@@ -59,7 +61,7 @@ async def register_profile_tools(mcp):
         except Exception as e:
             return f"Error retrieving authorisation setup details: {str(e)}"
 
-    @mcp.tool()
+    @tool_at(mcp, access_level, AccessLevel.PAYMENTS)
     async def get_profile_beneficiaries(ctx: Context, profile_id: str, account_id: str) -> str:
         """Get beneficiaries for a specific profile and account.
 

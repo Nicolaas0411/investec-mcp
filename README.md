@@ -98,11 +98,13 @@ The following environment variables can be configured in your `.env` file:
 
 | Level | Adds |
 |-------|------|
-| `read` | Account, profile, beneficiary and document tools |
+| `read` | Account, profile and document tools |
 | `transfers` | `transfer_money`, `transfer_multiple` |
-| `payments` (default) | `pay_beneficiary`, `pay_multiple` |
+| `payments` (default) | `get_beneficiaries`, `get_beneficiary_categories`, `get_profile_beneficiaries`, `pay_beneficiary`, `pay_multiple` |
 
-For read-only use, also give the API key only read permissions in Investec Online.
+Reading beneficiaries needs the `beneficiarypayments` permission, so the beneficiary tools sit with payments.
+
+The level only limits this server: Investec grants a token every permission enabled on the API key, whatever scope the server requests. For read-only access at the bank, use an API key with only read permissions enabled in Investec Online.
 
 ## Running the Server
 

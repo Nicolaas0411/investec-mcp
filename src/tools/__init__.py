@@ -18,7 +18,7 @@ async def register_all_tools(mcp, access_level: AccessLevel = AccessLevel.PAYMEN
         access_level: Tools above this level are not registered
     """
     await register_account_tools(mcp)
-    await register_profile_tools(mcp)
-    await register_beneficiary_tools(mcp)
+    await register_profile_tools(mcp, access_level)
+    await register_beneficiary_tools(mcp, access_level)
     await register_payment_tools(mcp, access_level)
     await register_document_tools(mcp)
